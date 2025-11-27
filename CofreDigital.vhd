@@ -7,13 +7,10 @@ entity CofreDigital is
         -- Entradas
         CLOCK_50 : in std_logic;                    
         KEY      : in std_logic_vector(3 downto 0); 
-        
-        -- MUDANÇA AQUI: Reduzimos para apenas 10 chaves (0 a 9)
         SW       : in std_logic_vector(9 downto 0); 
         
-        -- Saídas
-        LEDR     : out std_logic_vector(17 downto 0); 
-        LEDG     : out std_logic_vector(8 downto 0)   
+        LEDR     : out std_logic;   -- LED vermelho
+        LEDG     : out std_logic    -- LED verde
     );
 end CofreDigital;
 
@@ -45,16 +42,16 @@ architecture rtl of CofreDigital is
         );
     end component;
 
-    -- Sinais internos (Com valor inicial := '0' para evitar UUUU)
-    signal w_rst         : std_logic := '0';
-    signal w_key_pressed : std_logic := '0';
-    signal w_key_data    : std_logic_vector(3 downto 0) := "0000"; 
+    -- Sinais internos
+    signal w_rst           : std_logic := '0';
+    signal w_key_pressed   : std_logic := '0';
+    signal w_key_data      : std_logic_vector(3 downto 0) := "0000"; 
     
-    signal w_reg_load    : std_logic := '0';
-    signal w_count_inc   : std_logic := '0';
-    signal w_count_clr   : std_logic := '0';
-    signal w_pass_match  : std_logic := '0';
-    signal w_count_eq_4  : std_logic := '0';
+    signal w_reg_load      : std_logic := '0';
+    signal w_count_inc     : std_logic := '0';
+    signal w_count_clr     : std_logic := '0';
+    signal w_pass_match    : std_logic := '0';
+    signal w_count_eq_4    : std_logic := '0';
     signal w_led_green_out : std_logic := '0';
     signal w_led_red_out   : std_logic := '0';
 
@@ -64,7 +61,7 @@ begin
     w_rst <= NOT KEY(0);          
     w_key_pressed <= NOT KEY(1);  
 
-    -- DECODIFICADOR DE TECLADO (Agora só olha até o bit 9)
+    -- DECODIFICADOR DE TECLADO
     process(SW)
     begin
         if    SW(9) = '1' then w_key_data <= "1001"; 
@@ -109,9 +106,8 @@ begin
         led_red     => w_led_red_out
     );
 
-    -- SAÍDAS
-    LEDG(0) <= w_led_green_out; 
-    LEDR(0) <= w_led_red_out;   
-    LEDR(17) <= w_count_eq_4; 
+    -- SAÍDAS (somente 1 LED verde e 1 vermelho)
+    LEDG <= w_led_green_out; 
+    LEDR <= w_led_red_out;   
 
 end rtl;
